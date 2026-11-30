@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Static Admin Demo | INTERNET &amp; GAMING ZONE</title>
+    <link rel="stylesheet" href="CSS.css">
+</head>
+<body>
+    <header class="admin-header">
+        <h1>INTERNET <span>&amp; GAMING ZONE</span></h1>
+        <div><a href="index.html" class="nav-button">View Website</a></div>
+    </header>
+    <main class="dashboard">
+        <p class="admin-notice">Demo mode: changes are stored only in this browser.</p>
+        <section class="dashboard-grid">
+            <article class="admin-card">
+                <h2>Add Tournament</h2>
+                <form id="tournamentForm" class="admin-form">
+                    <input name="title" placeholder="Tournament title" required>
+                    <input name="game" placeholder="Game" required>
+                    <input name="event_date" type="datetime-local" required>
+                    <input name="venue" placeholder="Venue" required>
+                    <textarea name="description" rows="3" placeholder="Tournament details"></textarea>
+                    <button type="submit" class="primary-button">Add Tournament</button>
+                </form>
+            </article>
+            <article class="admin-card">
+                <h2>Publish Announcement</h2>
+                <form id="announcementForm" class="admin-form">
+                    <input name="title" placeholder="Announcement title" required>
+                    <textarea name="message" rows="6" placeholder="Announcement message" required></textarea>
+                    <button type="submit" class="primary-button">Publish</button>
+                </form>
+            </article>
+        </section>
+        <section class="admin-card admin-table-card">
+            <h2>Registrations</h2>
+            <div id="registrations"></div>
+        </section>
+        <section class="dashboard-grid">
+            <article class="admin-card"><h2>Tournaments</h2><div id="tournaments"></div></article>
+            <article class="admin-card"><h2>Announcements</h2><div id="announcements"></div></article>
+        </section>
+    </main>
+    <script>
+        const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;"
+        }[character]));
+        const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { return []; } };
+        const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+
+        function render() {
+            const tournaments = read("igz-tournaments");
+            document.getElementById("tournaments").innerHTML = tournaments.map((item, index) =>
+                `<div class="admin-list-item"><div><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.game)} · ${escapeHtml(item.event_date)} · ${escapeHtml(item.venue)}</span></div><button class="admin-delete" data-tournament="${index}">Delete</button></div>`
+            ).join("");
+
+            const announcements = read("igz-announcements");
+            document.getElementById("announcements").innerHTML = announcements.map((item, index) =>
+                `<div class="admin-list-item"><div><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.message)}</span></div><button class="admin-delete" data-announcement="${index}">Delete</button></div>`
+            ).join("");
+
+            const registrations = read("igz-registrations");
+            document.getElementById("registrations").innerHTML = registrations.length
+                ? registrations.map((item, index) => `<div class="admin-list-item"><div><strong>${escapeHtml(item.teamName)}</strong><span>${escapeHtml(item.game)} · ${escapeHtml(item.captainName)} · ${escapeHtml(item.email)} · ${escapeHtml(item.phone)} · ${escapeHtml(item.playerCount)} players</span></div><button class="admin-delete" data-registration="${index}">Delete</button></div>`).join("")
+                : "<p>No registrations saved in this browser.</p>";
+        }
+
+        document.getElementById("tournamentForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            const tournaments = read("igz-tournaments");
+            tournaments.unshift(Object.fromEntries(data.entries()));
+            write("igz-tournaments", tournaments);
+            event.currentTarget.reset();
+            render();
+        });
+
+        document.getElementById("announcementForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            const announcements = read("igz-announcements");
+            announcements.unshift(Object.fromEntries(data.entries()));
+            write("igz-announcements", announcements);
+            event.currentTarget.reset();
+            render();
+        });
+
+        document.addEventListener("click", (event) => {
+            const tournamentIndex = event.target.dataset.tournament;
+            const announcementIndex = event.target.dataset.announcement;
+            const registrationIndex = event.target.dataset.registration;
+            if (tournamentIndex !== undefined) { const values = read("igz-tournaments"); values.splice(Number(tournamentIndex), 1); write("igz-tournaments", values); }
+            if (announcementIndex !== undefined) { const values = read("igz-announcements"); values.splice(Number(announcementIndex), 1); write("igz-announcements", values); }
+            if (registrationIndex !== undefined) { const values = read("igz-registrations"); values.splice(Number(registrationIndex), 1); write("igz-registrations", values); }
+            if (tournamentIndex !== undefined || announcementIndex !== undefined || registrationIndex !== undefined) render();
+        });
+
+        render();
+    </script>
+</body>
+</html>

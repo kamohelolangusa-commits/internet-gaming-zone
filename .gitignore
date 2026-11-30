@@ -1,0 +1,8 @@
+db.php
+dashboard.php
+dashboard_data.php
+register_team.php
+database.sql
+*.pdf
+*.docx
+.DS_Store
